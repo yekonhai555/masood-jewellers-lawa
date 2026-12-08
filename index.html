@@ -582,6 +582,10 @@
       <span id="zakatStatusPill" class="nisab-status-pill nisab-yes">Nisab Poora (Zakat Farz)</span>
     </div>
     <div class="result-row">
+      <span>Nisab Farq:</span>
+      <strong id="zResNisabDiff" style="color:#fff;">Rs. 0</strong>
+    </div>
+    <div class="result-row">
       <span>Kul Sone ka Wazan:</span>
       <strong id="zResGoldWt" style="color:#fff;">7.500 Tola | 87.480 g</strong>
     </div>
@@ -714,6 +718,4 @@
     var tbody = getEl('rateTableBody');
 
     if (chartMode === 'tola') {
-      headEl.innerHTML = '<th>Karat</th><th class="right">1 Tola</th><th class="right">1/2 Tola</th><th class="right">1 Masha</th>';
-    } else {
-      headEl.innerHTML = '<th>Ka
+      headEl.innerHTML = '<th>Karat</th
