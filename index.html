@@ -633,12 +633,22 @@
     return document.getElementById(id);
   }
 
+  function setText(id, txt) {
+    var el = getEl(id);
+    if (el) el.innerText = txt;
+  }
+
+  function setHtml(id, html) {
+    var el = getEl(id);
+    if (el) el.innerHTML = html;
+  }
+
   function parseNum(val) {
     if (val === null || val === undefined) return 0;
     var s = String(val)
       .replace(/,/g, '')
-      .replace(/[٠-٩]/g, function(d) { return d.charCodeAt(0) - 1632; })
-      .replace(/[۰-۹]/g, function(d) { return d.charCodeAt(0) - 1776; })
+      .replace(/[\u0660-\u0669]/g, function(d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function(d) { return String(d.charCodeAt(0) - 0x06F0); })
       .trim();
     if (s === '' || s === '.' || s === '-') return 0;
     var num = parseFloat(s);
@@ -686,36 +696,30 @@
     }
   }
 
-  function setChartMode(mode) {
-    chartMode = mode;
-    getEl('btnChartTola').className = (mode === 'tola') ? 'tab-btn active' : 'tab-btn';
-    getEl('btnChartGram').className = (mode === 'gram') ? 'tab-btn active' : 'tab-btn';
-    renderRateChart();
-  }
-
-  function setWeightMode(mode) {
-    weightMode = mode;
-    getEl('btnGram').className = (mode === 'gram') ? 'tab-btn active' : 'tab-btn';
-    getEl('btnTola').className = (mode === 'tola') ? 'tab-btn active' : 'tab-btn';
-    getEl('gramInputs').style.display = (mode === 'gram') ? 'block' : 'none';
-    getEl('tolaInputs').style.display = (mode === 'tola') ? 'grid' : 'none';
-    calculateBill();
-  }
-
-  function setZakatWeightMode(mode) {
-    zakatWeightMode = mode;
-    getEl('btnZakatGram').className = (mode === 'gram') ? 'tab-btn active' : 'tab-btn';
-    getEl('btnZakatTola').className = (mode === 'tola') ? 'tab-btn active' : 'tab-btn';
-    getEl('zakatGramInputs').style.display = (mode === 'gram') ? 'block' : 'none';
-    getEl('zakatTolaInputs').style.display = (mode === 'tola') ? 'grid' : 'none';
-    calculateZakat();
-  }
-
   function renderRateChart() {
-    var rate24Tola = parseNum(getEl('rate24kTola').value);
-    var karats = [24, 22, 21, 18];
-    var headEl = getEl('rateTableHead');
-    var tbody = getEl('rateTableBody');
+    try {
+      var rateInput = getEl('rate24kTola');
+      var rate24Tola = parseNum(rateInput ? rateInput.value : DEFAULT_RWP_24K_TOLA);
+      var karats = [24, 22, 21, 18];
 
-    if (chartMode === 'tola') {
-      headEl.innerHTML = '<th>Karat</th
+      if (chartMode === 'tola') {
+        setHtml('rateTableHead', '<th>Karat</th><th class="right">1 Tola</th><th class="right">1/2 Tola</th><th class="right">1 Masha</th>');
+      } else {
+        setHtml('rateTableHead', '<th>Karat</th><th class="right">1 Gram</th><th class="right">10 Gram</th><th class="right">1 Tola</th>');
+      }
+
+      var html = '';
+      for (var i = 0; i < karats.length; i++) {
+        var k = karats[i];
+        var tolaRate = rate24Tola * (k / 24);
+        var gramRate = tolaRate / TOLA_GRAMS;
+
+        if (chartMode === 'tola') {
+          html += '<tr>' +
+            '<td><span class="karat-badge">' + k + 'K</span></td>' +
+            '<td class="right"><strong>' + formatRs(tolaRate) + '</strong></td>' +
+            '<td class="right">' + formatRs(tolaRate / 2) + '</td>' +
+            '<td class="right">' + formatRs(tolaRate / 12) + '</td>' +
+          '</tr>';
+        } else {
+          html += '<
